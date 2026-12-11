@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE StudyHub</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f7fc;color:#172554}
+header{background:#101b38;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:24px;font-weight:bold}.logo span{color:#60a5fa}
+nav{display:flex;gap:17px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:#93c5fd}
+.hero{padding:65px 7%;background:linear-gradient(120deg,#101b38,#2563eb);color:white}
+.hero h1{font-size:40px;margin-bottom:15px}
+.hero p{line-height:1.7;color:#dbeafe}
+.wrap{max-width:1150px;margin:auto;padding:30px 18px}
+h2{margin-bottom:15px}
+.panel{background:white;border-radius:13px;padding:22px;margin-bottom:20px;box-shadow:0 4px 18px #0000000c}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+select,input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;background:white;font-size:15px}
+label{display:block;font-weight:bold;margin-bottom:7px}
+button{border:0;background:#2563eb;color:white;padding:11px 17px;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px 4px 5px 0}
+button:hover{background:#1e40af}
+button.secondary{background:#e2e8f0;color:#172554}
+button.secondary.active{background:#2563eb;color:white}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+.content{line-height:1.8}
+.content h3{margin:20px 0 8px;color:#1d4ed8}
+.content ul{padding-left:23px}
+.formula{background:#eff6ff;border-left:4px solid #2563eb;padding:13px;margin:12px 0;border-radius:5px;font-weight:bold}
+.question{padding:16px 0;border-bottom:1px solid #e2e8f0}
+.question p{margin:8px 0}
+.option{display:block;padding:9px;margin:7px 0;background:#f1f5f9;border-radius:6px;cursor:pointer}
+.option:hover{background:#dbeafe}
+.feedback{margin-top:8px;font-weight:bold}
+.correct{color:#15803d}.wrong{color:#dc2626}
+.stat{display:inline-block;background:#eff6ff;padding:12px 17px;border-radius:8px;margin:5px}
+footer{text-align:center;background:#101b38;color:white;padding:25px}
+.hidden{display:none}
+.muted{color:#64748b}
+#timer{font-size:20px;font-weight:bold;color:#dc2626}
+@media(max-width:600px){.hero h1{font-size:30px}header{justify-content:center}}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">JEE <span>StudyHub</span></div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#learn">Study Material</a>
+  <a href="#test">Mock Test</a>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <h1>Your JEE Preparation Starts Here.</h1>
+ <p>Class 11 + Class 12 | Physics | Chemistry | Mathematics</p>
+ <p>Learn concepts, revise formulas and practise JEE-level questions.</p>
+ <br>
+ <a href="#learn"><button>Start Learning →</button></a>
+</section>
+
+<main class="wrap">
+
+<section class="panel" id="learn">
+ <h2>📚 Study Material Library</h2>
+ <p class="muted">Select your class, subject and chapter.</p>
+ <br>
+ <div class="controls">
+  <div>
+   <label>Class</label>
+   <select id="classSelect">
+    <option value="11">Class 11</option>
+    <option value="12">Class 12</option>
+   </select>
+  </div>
+  <div>
+   <label>Subject</label>
+   <select id="subjectSelect">
+    <option>Physics</option>
+    <option>Chemistry</option>
+    <option>Mathematics</option>
+   </select>
+  </div>
+  <div>
+   <label>Chapter</label>
+   <select id="chapterSelect"></select>
+  </div>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="tabs">
+  <button class="secondary active" data-tab="notes">📖 Notes</button>
+  <button class="secondary" data-tab="formulas">📐 Formulas</button>
+  <button class="secondary" data-tab="questions">✍️ Questions</button>
+ </div>
+ <div id="lesson" class="content"></div>
+</section>
+
+<section class="panel" id="test">
+ <h2>🎯 JEE Practice Test</h2>
+ <p class="muted">Try the sample test. Select your answers and submit to see your score and explanations.</p>
+ <br>
+ <div class="stat">Questions: 6</div>
+ <div class="stat">Marks: +4 / -1</div>
+ <div class="stat">Time: 10 minutes</div>
+ <br><br>
+ <div id="timer">10:00</div>
+ <div id="quiz"></div>
+ <button onclick="submitTest()">Submit Test</button>
+ <button class="secondary" onclick="resetTest()">Restart Test</button>
+ <div id="result"></div>
+</section>
+
+</main>
+
+<footer>
+ <h2>JEE StudyHub</h2>
+ <p>Learn • Practise • Improve</p>
+ <p>Free educational learning platform</p>
+</footer>
+
+<script>
+const library = {
+ "11": {
+  Physics: {
+   "Units and Measurements": {
+    notes: `
+     <h3>1. Physical Quantities</h3>
+     A physical quantity is a property that can be measured and expressed using a number and a unit.
+     Examples: length, mass, time and temperature.
+     <h3>2. SI Fundamental Units</h3>
+     <ul>
+      <li>Length – metre (m)</li>
+      <li>Mass – kilogram (kg)</li>
+      <li>Time – second (s)</li>
+      <li>Electric current – ampere (A)</li>
+      <li>Temperature – kelvin (K)</li>
+      <li>Amount of substance – mole (mol)</li>
+      <li>Luminous intensity – candela (cd)</li>
+     </ul>
+     <h3>3. Dimensions</h3>
+     Dimensions express a physical quantity in terms of fundamental quantities.
+     <div class="formula">Velocity = [LT⁻¹]</div>
+     <div class="formula">Acceleration = [LT⁻²]</div>
+     <div class="formula">Force = [MLT⁻²]</div>
+     <h3>4. Significant Figures</h3>
+     Significant figures are the meaningful digits in a measured value. They indicate the precision of a measurement.
+     <h3>5. Dimensional Analysis</h3>
+     It is used to check dimensional consistency of equations and derive relations between physical quantities.
+    `,
+    formulas: [
+     "Velocity = Displacement / Time",
+     "Acceleration = Change in velocity / Time",
+     "Force = Mass × Acceleration",
+     "Density = Mass / Volume",
+     "Percentage error = (Absolute error / Measured value) × 100"
+    ],
+    questions: [
+     {q:"The dimensional formula of force is:",o:["[MLT⁻¹]","[MLT⁻²]","[ML²T⁻²]","[M⁰LT⁻²]"],a:1,e:"Force = mass × acceleration = M × LT⁻² = [MLT⁻²]."},
+     {q:"SI unit of energy is:",o:["Watt","Newton","Joule","Pascal"],a:2,e:"Energy is measured in joules (J) in the SI system."}
+    ]
+   },
+   "Motion in a Straight Line": {
+    notes:`
+     <h3>1. Position and Displacement</h3>
+     Position tells us where an object is. Displacement is the change in position.
+     <div class="formula">Displacement = Final position − Initial position</div>
+     <h3>2. Speed and Velocity</h3>
+     Speed is distance travelled per unit time. Velocity is displacement per unit time and has direction.
+     <div class="formula">Average speed = Total distance / Total time</div>
+     <div class="formula">Average velocity = Total displacement / Total time</div>
+     <h3>3. Acceleration</h3>
+     Acceleration is the rate of change of velocity with time.
+     <div class="formula">a = (v − u) / t</div>
+     <h3>4. Equations of Uniformly Accelerated Motion</h3>
+     <div class="formula">v = u + at</div>
+     <div class="formula">s = ut + ½at²</div>
+     <div class="formula">v² = u² + 2as</div>
+     Here u is initial velocity, v is final velocity, a is acceleration, t is time and s is displacement.
+    `,
+    formulas:["v = u + at","s = ut + ½at²","v² = u² + 2as","Average velocity = Displacement / Time"],
+    questions:[
+     {q:"A body starts from rest and accelerates at 2 m/s² for 5 seconds. Its final velocity is:",o:["5 m/s","10 m/s","15 m/s","20 m/s"],a:1,e:"v = u + at = 0 + 2 × 5 = 10 m/s."},
+     {q:"The slope of a displacement-time graph represents:",o:["Acceleration","Force","Velocity","Distance"],a:2,e:"The slope is change in displacement divided by change in time, which is velocity."}
+    ]
+   }
+  },
+  Chemistry: {
+   "Some Basic Concepts of Chemistry": {
+    notes:`
+     <h3>1. Matter</h3>
+     Matter is anything that has mass and occupies space.
+     <h3>2. Mole Concept</h3>
+     One mole contains Avogadro's number of entities.
+     <div class="formula">Nₐ = 6.022 × 10²³ mol⁻¹</div>
+     <h3>3. Molar Mass</h3>
+     Molar mass is the mass of one mole of a substance, usually expressed in g/mol.
+     <div class="formula">Number of moles = Given mass / Molar mass</div>
+     <h3>4. Atomic and Molecular Mass</h3>
+     Atomic mass is the mass of an atom, while molecular mass is the sum of atomic masses of atoms in a molecule.
+     <h3>5. Concentration</h3>
+     <div class="formula">Molarity = Moles of solute / Volume of solution in litres</div>
+    `,
+    formulas:["Moles = Given mass / Molar mass","Number of particles = Moles × 6.022 × 10²³","Molarity = Moles / Volume (L)","Mass percentage = (Mass of component / Total mass) × 100"],
+    questions:[
+     {q:"Number of molecules in 2 moles of a substance is:",o:["6.022 × 10²³","12.044 × 10²³","3.011 × 10²³","2 × 10²²"],a:1,e:"Number = 2 × 6.022 × 10²³ = 12.044 × 10²³."},
+     {q:"Molar mass of water (H₂O) is:",o:["16 g/mol","17 g/mol","18 g/mol","20 g/mol"],a:2,e:"Molar mass = 2(1) + 16 = 18 g/mol."}
+    ]
+   },
+   "Structure of Atom": {
+    notes:`
+     <h3>1. Subatomic Particles</h3>
+     Atoms contain electrons, protons and neutrons.
+     <ul>
+      <li>Electron: negative charge</li>
+      <li>Proton: positive charge</li>
+      <li>Neutron: no electric charge</li>
+     </ul>
+     <h3>2. Atomic Number and Mass Number</h3>
+     Atomic number (Z) = Number of protons.
+     <div class="formula">Mass number (A) = Protons + Neutrons</div>
+     <h3>3. Bohr Model</h3>
+     Electrons occupy permitted stationary orbits around the nucleus in the Bohr model.
+     <div class="formula">Eₙ = −13.6 Z²/n² eV</div>
+     <h3>4. Quantum Numbers</h3>
+     Principal, azimuthal, magnetic and spin quantum numbers describe an electron's state.
+    `,
+    formulas:["A = Z + Number of neutrons","Maximum electrons in shell = 2n²","Eₙ = −13.6 Z²/n² eV (hydrogen-like species)"],
+    questions:[
+     {q:"Atomic number represents the number of:",o:["Neutrons","Protons","Nucleons","Shells"],a:1,e:"Atomic number is defined as the number of protons in the nucleus."},
+     {q:"Maximum electrons in the third shell are:",o:["8","18","32","2"],a:1,e:"Using 2n², for n = 3, maximum electrons = 2 × 9 = 18."}
+    ]
+   }
+  },
+  Mathematics: {
+   "Sets": {
+    notes:`
+     <h3>1. Definition of a Set</h3>
+     A set is a well-defined collection of distinct objects.
+     Example: A = {1, 2, 3, 4}.
+     <h3>2. Types of Sets</h3>
+     <ul>
+      <li>Empty set: contains no elements.</li>
+      <li>Finite set: has a limited number of elements.</li>
+      <li>Infinite set: has infinitely many elements.</li>
+      <li>Equal sets: contain exactly the same elements.</li>
+     </ul>
+     <h3>3. Set Operations</h3>
+     Union contains elements in either set.
+     <div class="formula">A ∪ B</div>
+     Intersection contains common elements.
+     <div class="formula">A ∩ B</div>
+     Difference contains elements in A but not in B.
+     <div class="formula">A − B</div>
+     <h3>4. De Morgan's Laws</h3>
+     <div class="formula">(A ∪ B)' = A' ∩ B'</div>
+     <div class="formula">(A ∩ B)' = A' ∪ B'</div>
+    `,
+    formulas:["n(A ∪ B) = n(A) + n(B) − n(A ∩ B)","n(A × B) = n(A) × n(B)"],
+    questions:[
+     {q:"If A = {1,2,3} and B = {3,4,5}, then A ∩ B is:",o:["{1,2}","{3}","{4,5}","{1,2,3,4,5}"],a:1,e:"Intersection contains common elements. The only common element is 3."},
+     {q:"The number of subsets of a set containing 3 elements is:",o:["3","6","8","9"],a:2,e:"Number of subsets = 2ⁿ = 2³ = 8."}
+    ]
+   },
+   "Trigonometric Functions": {
+    notes:`
+     <h3>1. Trigonometric Ratios</h3>
+     For an angle θ in a right-angled triangle:
+     <div class="formula">sin θ = Perpendicular / Hypotenuse</div>
+     <div class="formula">cos θ = Base / Hypotenuse</div>
+     <div class="formula">tan θ = Perpendicular / Base</div>
+     <h3>2. Reciprocal Relations</h3>
+     <div class="formula">cosec θ = 1/sin θ</div>
+     <div class="formula">sec θ = 1/cos θ</div>
+     <div class="formula">cot θ = 1/tan θ</div>
+     <h3>3. Fundamental Identities</h3>
+     <div class="formula">sin²θ + cos²θ = 1</div>
+     <div class="formula">1 + tan²θ = sec²θ</div>
+     <div class="formula">1 + cot²θ = cosec²θ</div>
+     <h3>4. Angle Conversion</h3>
+     <div class="formula">180° = π radians</div>
+    `,
+    formulas:["sin²θ + cos²θ = 1","tan θ = sin θ / cos θ","sin(A+B) = sin A cos B + cos A sin B","cos(A+B) = cos A cos B − sin A sin B"],
+    questions:[
+     {q:"The value of sin 30° is:",o:["0","1/2","√3/2","1"],a:1,e:"sin 30° = 1/2."},
+     {q:"If sin θ = 3/5 and θ is acute, cos θ equals:",o:["3/5","4/5","5/3","1/5"],a:1,e:"Using sin²θ + cos²θ = 1, cos θ = √(1 − 9/25) = 4/5."}
+    ]
+   }
+  }
+ },
+ "12": {
+  Physics: {
+   "Electrostatics": {
+    notes:`
+     <h3>1. Electric Charge</h3>
+     Electric charge is a basic property of matter. It can be positive or negative.
+     <h3>2. Coulomb's Law</h3>
+     The electrostatic force between two point charges is proportional to the product of their charges and inversely proportional to the square of their separation.
+     <div class="formula">F = (1/4πε₀) × |q₁q₂|/r²</div>
+     <h3>3. Electric Field</h3>
+     Electric field is force per unit positive test charge.
+     <div class="formula">E = F/q₀</div>
+     <h3>4. Electric Potential</h3>
+     <div class="formula">V = W/q</div>
+     Potential is work done per unit charge.
+    `,
+    formulas:["F = k|q₁q₂|/r²","E = F/q","V = W/q","Electric field due to point charge: E = k|q|/r²"],
+    questions:[
+     {q:"The SI unit of electric charge is:",o:["Ampere","Volt","Coulomb","Ohm"],a:2,e:"Electric charge is measured in coulombs (C)."},
+     {q:"If the distance between two charges is doubled, the force becomes:",o:["Double","Half","One-fourth","Four times"],a:2,e:"Coulomb force is inversely proportional to r². Doubling r reduces force to 1/4."}
+    ]
+   },
+   "Current Electricity": {
+    notes:`
+     <h3>1. Electric Current</h3>
+     Electric current is the rate of flow of electric charge.
+     <div class="formula">I = Q/t</div>
+     <h3>2. Ohm's Law</h3>
+     At constant physical conditions, current is directly proportional to potential difference.
+     <div class="formula">V = IR</div>
+     <h3>3. Resistance</h3>
+     Resistance depends on material, length and area.
+     <div class="formula">R = ρL/A</div>
+     <h3>4. Electrical Power</h3>
+     <div class="formula">P = VI = I²R = V²/R</div>
+     <h3>5. Series and Parallel</h3>
+     Series: R = R₁ + R₂.
+     Parallel: 1/R = 1/R₁ + 1/R₂.
+    `,
+    formulas:["I = Q/t","V = IR","R = ρL/A","P = VI","Series: R = R₁ + R₂"],
+    questions:[
+     {q:"A 4 Ω resistor is connected to a 12 V battery. Current is:",o:["2 A","3 A","4 A","6 A"],a:1,e:"I = V/R = 12/4 = 3 A."},
+     {q:"The SI unit of resistance is:",o:["Volt","Ampere","Ohm","Watt"],a:2,e:"Resistance is measured in ohms (Ω)."}
+    ]
+   }
+  },
+  Chemistry: {
+   "Solutions": {
+    notes:`
+     <h3>1. Solution</h3>
+     A solution is a homogeneous mixture of two or more components.
+     <h3>2. Molarity</h3>
+     <div class="formula">M = Moles of solute / Volume of solution in litres</div>
+     <h3>3. Molality</h3>
+     <div class="formula">m = Moles of solute / Mass of solvent in kg</div>
+     <h3>4. Raoult's Law</h3>
+     For an ideal solution, partial vapour pressure equals mole fraction multiplied by pure component vapour pressure.
+     <div class="formula">pᵢ = xᵢpᵢ°</div>
+     <h3>5. Colligative Properties</h3>
+     These depend on the number of solute particles rather than their chemical nature.
+     Examples include elevation in boiling point and depression in freezing point.
+    `,
+    formulas:["M = n/V(L)","m = n/Mass of solvent (kg)","pᵢ = xᵢpᵢ°","ΔTᵦ = Kᵦm","ΔT𝒇 = K𝒇m"],
+    questions:[
+     {q:"Molarity is expressed in:",o:["mol kg⁻¹","mol L⁻¹","g L⁻¹","kg mol⁻¹"],a:1,e:"Molarity is moles of solute per litre of solution."},
+     {q:"Which is a colligative property?",o:["Colour","Viscosity","Elevation in boiling point","Density"],a:2,e:"Elevation in boiling point depends on the number of dissolved solute particles."}
+    ]
+   },
+   "Electrochemistry": {
+    notes:`
+     <h3>1. Electrochemical Cell</h3>
+     An electrochemical cell converts chemical energy into electrical energy or electrical energy into chemical energy.
+     <h3>2. Galvanic Cell</h3>
+     A galvanic cell produces electrical energy from a spontaneous redox reaction.
+     <h3>3. Electrode Potential</h3>
+     It describes the tendency of an electrode to undergo reduction or oxidation.
+     <h3>4. Nernst Equation</h3>
+     <div class="formula">E = E° − (0.0591/n) log Q (at 298 K)</div>
+     <h3>5. Conductance</h3>
+     Conductance is the reciprocal of resistance.
+     <div class="formula">G = 1/R</div>
+    `,
+    formulas:["G = 1/R","Ecell = Ecathode − Eanode","ΔG = −nFEcell","E = E° − (0.0591/n) log Q at 298 K"],
+    questions:[
+     {q:"The SI unit of conductance is:",o:["Ohm","Siemens","Volt","Coulomb"],a:1,e:"Conductance is measured in siemens (S)."},
+     {q:"In a galvanic cell, oxidation occurs at the:",o:["Cathode","Anode","Salt bridge","Electrolyte only"],a:1,e:"Oxidation always occurs at the anode."}
+    ]
+   }
+  },
+  Mathematics: {
+   "Matrices": {
+    notes:`
+     <h3>1. Matrix</h3>
+     A matrix is a rectangular arrangement of numbers in rows and columns.
+     <h3>2. Order of Matrix</h3>
+     If a matrix has m rows and n columns, its order is m × n.
+     <h3>3. Types of Matrices</h3>
+     <ul><li>Row matrix</li><li>Column matrix</li><li>Square matrix</li><li>Diagonal matrix</li><li>Identity matrix</li></ul>
+     <h3>4. Matrix Addition</h3>
+     Matrices of the same order can be added by adding corresponding elements.
+     <h3>5. Matrix Multiplication</h3>
+     If A has order m × n and B has order n × p, then AB has order m × p.
+    `,
+    formulas:["(AB)ᵀ = BᵀAᵀ","AI = IA = A","(A+B)ᵀ = Aᵀ + Bᵀ"],
+    questions:[
+     {q:"A matrix with 2 rows and 3 columns has order:",o:["3 × 2","2 × 3","2 × 2","3 × 3"],a:1,e:"Order is written as number of rows × number of columns."},
+     {q:"The identity matrix is the multiplicative identity for:",o:["Matrices of compatible order","All numbers only","Rectangular matrices only","Zero matrices only"],a:0,e:"Multiplying a compatible matrix by the identity matrix leaves it unchanged."}
+    ]
+   },
+   "Differentiation": {
+    notes:`
+     <h3>1. Derivative</h3>
+     Derivative measures the instantaneous rate of change of a function.
+     <div class="formula">f'(x) = lim h→0 [f(x+h) − f(x)]/h</div>
+     <h3>2. Power Rule</h3>
+     <div class="formula">d(xⁿ)/dx = nxⁿ⁻¹</div>
+     <h3>3. Standard Derivatives</h3>
+     <div class="formula">d(sin x)/dx = cos x</div>
+     <div class="formula">d(cos x)/dx = −sin x</div>
+     <div class="formula">d(eˣ)/dx = eˣ</div>
+     <div class="formula">d(log x)/dx = 1/x</div>
+     <h3>4. Product Rule</h3>
+     <div class="formula">(uv)' = u'v + uv'</div>
+     <h3>5. Chain Rule</h3>
+     <div class="formula">d[f(g(x))]/dx = f'(g(x))g'(x)</div>
+    `,
+    formulas:["d(xⁿ)/dx = nxⁿ⁻¹","d(sin x)/dx = cos x","d(cos x)/dx = −sin x","(uv)' = u'v + uv'","d(eˣ)/dx = eˣ"],
+    questions:[
+     {q:"The derivative of x³ is:",o:["x²","2x","3x²","3x"],a:2,e:"Using the power rule, d(x³)/dx = 3x²."},
+     {q:"The derivative of sin x is:",o:["−sin x","cos x","tan x","−cos x"],a:1,e:"The standard derivative of sin x is cos x."}
+    ]
+   }
+  }
+ }
+};
+
+let activeTab = "notes";
+let quizAnswers = {};
+let remaining = 600;
+let timerInterval = null;
+let submitted = false;
+
+const classSelect=document.getElementById("classSelect");
+const subjectSelect=document.getElementById("subjectSelect");
+const chapterSelect=document.getElementById("chapterSelect");
+const lesson=document.getElementById("lesson");
+
+function getChapter(){
+ return library[classSelect.value][subjectSelect.value][chapterSelect.value];
+}
+
+function updateChapters(){
+ const chapters=Object.keys(library[classSelect.value][subjectSelect.value]);
+ chapterSelect.innerHTML=chapters.map(c=>`<option>${c}</option>`).join("");
+ renderLesson();
+}
+
+function renderLesson(){
+ const data=getChapter();
+ if(activeTab==="notes"){
+  lesson.innerHTML=data.notes;
+ }
+ if(activeTab==="formulas"){
+  lesson.innerHTML="<h3>Important Formulas</h3>"+data.formulas.map(f=>`<div class="formula">${f}</div>`).join("");
+ }
+ if(activeTab==="questions"){
+  lesson.innerHTML="<h3>Chapter Practice Questions</h3><p class='muted'>Original JEE-level practice questions with explanations.</p>"+data.questions.map((q,i)=>`
+   <div class="question">
+    <b>Q${i+1}. ${q.q}</b>
+    ${q.o.map((o,j)=>`<label class="option"><input type="radio" name="chapter${i}" value="${j}" style="width:auto"> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}
+    <button onclick="checkChapter(${i})">Check answer</button>
+    <div id="chapterFeedback${i}" class="feedback"></div>
+   </div>`).join("");
+ }
+}
+
+function checkChapter(i){
+ const q=getChapter().questions[i];
+ const selected=document.querySelector(`input[name="chapter${i}"]:checked`);
+ const feedback=document.getElementById("chapterFeedback"+i);
+ if(!selected){feedback.textContent="Please select an answer.";return;}
+ if(Number(selected.value)===q.a){
+  feedback.className="feedback correct";
+  feedback.textContent="Correct! "+q.e;
+ }else{
+  feedback.className="feedback wrong";
+  feedback.textContent="Incorrect. Correct answer: "+q.o[q.a]+". "+q.e;
+ }
+}
+
+document.querySelectorAll("[data-tab]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  activeTab=btn.dataset.tab;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderLesson();
+ });
+});
+
+classSelect.addEventListener("change",updateChapters);
+subjectSelect.addEventListener("change",updateChapters);
+chapterSelect.addEventListener("change",renderLesson);
+updateChapters();
+
+const quiz=[
+ {q:"A body moves with velocity 10 m/s for 5 seconds. Its displacement is:",o:["2 m","15 m","50 m","100 m"],a:2,e:"For constant velocity, displacement = vt = 10 × 5 = 50 m."},
+ {q:"The number of moles in 36 g of water is:",o:["1","2","3","4"],a:1,e:"Moles = mass/molar mass = 36/18 = 2."},
+ {q:"If A has 2 elements, number of subsets is:",o:["2","3","4","8"],a:2,e:"Number of subsets = 2² = 4."},
+ {q:"The SI unit of electric potential is:",o:["Ampere","Volt","Ohm","Tesla"],a:1,e:"Electric potential is measured in volts."},
+ {q:"The derivative of x⁴ is:",o:["x³","4x³","4x","3x⁴"],a:1,e:"Power rule gives 4x³."},
+ {q:"Which quantity is conserved in an isolated system?",o:["Energy","Speed","Acceleration","Velocity"],a:0,e:"The total energy of an isolated system is conserved."}
+];
+
+function drawQuiz(){
+ document.getElementById("quiz").innerHTML=quiz.map((q,i)=>`
+  <div class="question">
+   <b>Q${i+1}. ${q.q}</b>
+   ${q.o.map((o,j)=>`<label class="option"><input type="radio" name="quiz${i}" value="${j}" style="width:auto" ${submitted?"disabled":""}> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}
+   <div id="quizFeedback${i}" class="feedback"></div>
+  </div>`).join("");
+}
+
+function startTimer(){
+ clearInterval(timerInterval);
+ timerInterval=setInterval(()=>{
+  if(remaining<=0){
+   clearInterval(timerInterval);
+   submitTest();
+   return;
+  }
+  remaining--;
+  document.getElementById("timer").textContent=
+   Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0");
+ },1000);
+}
+
+function submitTest(){
+ if(submitted)return;
+ submitted=true;
+ clearInterval(timerInterval);
+ let score=0,correct=0,wrong=0,unanswered=0;
+ quiz.forEach((q,i)=>{
+  const selected=document.querySelector(`input[name="quiz${i}"]:checked`);
+  const feedback=document.getElementById("quizFeedback"+i);
+  if(!selected){
+   unanswered++;
+   feedback.className="feedback";
+   feedback.textContent="Not answered. Correct: "+q.o[q.a]+". "+q.e;
+  }else if(Number(selected.value)===q.a){
+   correct++;score+=4;
+   feedback.className="feedback correct";
+   feedback.textContent="Correct! +4. "+q.e;
+  }else{
+   wrong++;score--;
+   feedback.className="feedback wrong";
+   feedback.textContent="Incorrect. −1. Correct: "+q.o[q.a]+". "+q.e;
+  }
+ });
+ document.querySelectorAll("#quiz input").forEach(x=>x.disabled=true);
+ document.getElementById("result").innerHTML=`
+  <div class="panel">
+   <h2>Your Test Result</h2>
+   <div class="stat">Score: ${score}/24</div>
+   <div class="stat">Correct: ${correct}</div>
+   <div class="stat">Wrong: ${wrong}</div>
+   <div class="stat">Unanswered: ${unanswered}</div>
+  </div>`;
+}
+
+function resetTest(){
+ submitted=false;
+ remaining=600;
+ document.getElementById("timer").textContent="10:00";
+ document.getElementById("result").innerHTML="";
+ drawQuiz();
+ startTimer();
+}
+
+drawQuiz();
+startTimer();
+</script>
+</body>
+</html>
+
